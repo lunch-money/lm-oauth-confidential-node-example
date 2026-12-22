@@ -63,7 +63,7 @@ You do not need `offline_access` to authorize the client, call `/v2/me`, revoke 
 
 ## 3. Configure the local process
 
-In the same terminal, set the client ID and secret from the Developer Portal:
+In the same terminal, set the client ID and secret from the Developer Portal, the redirect URI you registered, and the API origin:
 
 ```sh
 export OAUTH_CLIENT_ID='YOUR_CLIENT_ID'
@@ -72,9 +72,12 @@ export OAUTH_REDIRECT_URI='http://localhost:4002/oauth/callback'
 export LUNCH_MONEY_API_BASE_URL='{{LUNCH_MONEY_API_BASE_URL}}'
 ```
 
-The Developer Portal replaces `{{LUNCH_MONEY_API_BASE_URL}}` with the API origin for the environment where you registered the client, so the alpha guide configures alpha explicitly. This value is an origin **without a trailing slash** and is also the exact OAuth issuer. Production is `https://api.lunchmoney.dev`; alpha is `https://api-alpha.lunchmoney.dev`. If you are reading this walkthrough in the sample repository with a production client, omit the export because production is the default. The client registration and API origin must belong to the same environment. The sample normalizes trailing slashes at startup, then appends paths with one leading slash for discovery, token operations, and Lunch Money API requests. A real application should also use [OAuth discovery](https://lunchmoney.dev/oauth/authorization-code#configure-lunch-money-with-discovery) instead of hard-coding authorization, token, and revocation endpoint URLs. `PORT` is optional and defaults to `4002`.
+Use the API origin for the environment where you registered your OAuth client, without a trailing slash.
 
-`SESSION_SECRET` is also optional for this local sample. If it is absent, the process creates a new random cookie-signing secret when it starts. Because all browser sessions, authorization attempts, and credentials are held in memory and cleared on restart, the generated secret can be cleared at the same time. A production application must instead provide a strong `SESSION_SECRET`, keep it stable across restarts, and not rotate it for each OAuth authorization.
+You can also set these optional variables.
+
+- `PORT` sets the local server port and defaults to `4002`.
+- `SESSION_SECRET` is the key the sample uses to sign and verify browser session cookies. You can leave it unset for local testing, and the sample will generate a random key at startup. If you set it, use a random secret of at least 32 characters.
 
 Alternatively, copy [`env.example`](../env.example) to `.env` as described in [Load settings from a `.env` file](../README.md#load-settings-from-a-env-file).
 

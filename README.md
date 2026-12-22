@@ -52,7 +52,7 @@ On startup, the sample uses [dotenv](https://github.com/motdotla/dotenv) to load
 
 Do not commit `.env`. Git already ignores it. Keep the client secret out of screenshots, logs, support requests, and shared shell history. [`env.example`](env.example) contains placeholders only.
 
-`PORT` defaults to `4002`. `SESSION_SECRET` is optional for this local sample; see [Configure the local process](docs/WALKTHROUGH.md#3-configure-the-local-process) for the production distinction.
+`PORT` defaults to `4002`. If you omit `SESSION_SECRET`, the sample generates a cookie-signing secret at startup.
 
 ## How credentials stay with the right application user
 

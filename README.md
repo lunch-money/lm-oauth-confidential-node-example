@@ -27,7 +27,7 @@ Use a native/public-client sample instead when:
 A responsive interface does not determine the OAuth client type. A responsive web application backed by a trusted server can be a confidential client. A browser-only single-page application cannot safely contain a client secret.
 
 > [!NOTE]
-> You can install, build, test, and study this repository without Lunch Money OAuth access. The automated tests use mocked Lunch Money responses. Completing the real walkthrough requires a registered OAuth client and the API base URL supplied with access.
+> You can install, build, test, and study this repository without Lunch Money OAuth access. The automated tests use mocked Lunch Money responses. Completing the real walkthrough requires a registered OAuth client.
 
 ## Run the sample with your OAuth client
 
@@ -46,7 +46,9 @@ Use Node.js 20 or newer and npm 11.6.2. Then continue with [Register a confident
 
 ### Load settings from a `.env` file
 
-The walkthrough configures the process with `export` commands. As an equivalent local option, copy [`env.example`](env.example) to `.env` in the repository root and replace the client ID, client secret, and redirect URI placeholders. `LUNCH_MONEY_API_BASE_URL` is the API origin without a trailing slash and is also the exact OAuth issuer. It defaults to the production origin; override it only with the origin for the environment where your client is registered. Then run `npm run dev`.
+The walkthrough configures the process with `export` commands. As an equivalent local option, copy [`env.example`](env.example) to `.env` in the repository root and replace the client ID, client secret, and redirect URI placeholders. Then run `npm run dev`.
+
+The optional `LUNCH_MONEY_OAUTH_BASE_URL` defaults to `https://api.lunchmoney.app` for OAuth discovery. `LUNCH_MONEY_API_BASE_URL` defaults to `https://api.lunchmoney.dev` for v2 API calls. Leave both unset for production. For testing, set each origin you need to override. If you used one API override for both services, set both variables explicitly, even when the origins match. See [Configure the local process](docs/WALKTHROUGH.md#3-configure-the-local-process) for an example.
 
 On startup, the sample uses [dotenv](https://github.com/motdotla/dotenv) to load that `.env` file when it exists. Variables already set in the shell are left unchanged, so the walkthrough's exports still take effect if both are present.
 
@@ -92,7 +94,7 @@ There is no native/Expo flow, backend-assisted mobile handoff, generic API explo
 
 Run `npm run check` for formatting, lint, typechecking, tests, and a production TypeScript build. Also see [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), and [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md).
 
-Public materials: [Lunch Money developer getting started](https://lunchmoney.dev/getting-started) and the [v2 API overview](https://lunchmoney.dev/v2/overview). OAuth registration, API base URL, and issuer details must come from the Lunch Money environment where your client is registered.
+Public materials: [Lunch Money developer getting started](https://lunchmoney.dev/getting-started) and the [v2 API overview](https://lunchmoney.dev/v2/overview). Register the OAuth client in the environment whose authorization server you plan to use. Choose a v2 API origin that accepts its access tokens.
 
 ## Get help
 

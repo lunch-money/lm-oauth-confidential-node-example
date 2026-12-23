@@ -4,11 +4,13 @@ The sample intentionally returns short errors and does not print upstream bodies
 
 ## Startup configuration fails
 
-Confirm `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OAUTH_REDIRECT_URI`, and `LUNCH_MONEY_API_BASE_URL` are present in the process environment or a repository-root `.env` file. See [Load settings from a `.env` file](README.md#load-settings-from-a-env-file) for the file-based option. The local sample generates a cookie-signing secret when `SESSION_SECRET` is omitted; if you set it explicitly, it must contain at least 32 characters. Inspect or change your secret configuration yourself; do not paste it into an issue or log.
+Confirm `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, and `OAUTH_REDIRECT_URI` are present in the process environment or a repository-root `.env` file. See [Load settings from a `.env` file](README.md#load-settings-from-a-env-file) for the file-based option. The local sample generates a cookie-signing secret when `SESSION_SECRET` is omitted; if you set it explicitly, it must contain at least 32 characters. Inspect or change your secret configuration yourself; do not paste it into an issue or log.
 
 ## Discovery or network failure
 
-Set `LUNCH_MONEY_API_BASE_URL` to the API origin for the environment where your OAuth client is registered. It must have no path, query, fragment, or trailing slash, and the same value is the OAuth issuer. The origin must expose authorization-server metadata, be reachable by Node, and use HTTPS unless it is a loopback test origin.
+Check `LUNCH_MONEY_OAUTH_BASE_URL` if discovery fails. It defaults to `https://api.lunchmoney.app` and must point to the issuer for your registered client. Node must be able to reach `/.well-known/oauth-authorization-server` at that origin. If discovery reports a different issuer, check that the configured origin exactly matches the issuer advertised by the metadata.
+
+If OAuth succeeds but `GET /v2/me` fails to connect, check `LUNCH_MONEY_API_BASE_URL`, which defaults to `https://api.lunchmoney.dev`. Set each origin independently for testing. Both must use HTTPS unless they point to loopback HTTP, and neither can include a path, query, or fragment.
 
 ## Redirect URI mismatch
 

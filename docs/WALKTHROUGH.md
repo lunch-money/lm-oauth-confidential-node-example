@@ -71,16 +71,20 @@ export OAUTH_CLIENT_SECRET='YOUR_CLIENT_SECRET'
 export OAUTH_REDIRECT_URI='http://localhost:4002/oauth/callback'
 ```
 
-For production, leave both URL settings unset.
+The sample uses these production defaults.
 
 - `LUNCH_MONEY_OAUTH_BASE_URL` defaults to `https://api.lunchmoney.app`. The sample discovers the authorization, token, and revocation endpoints there.
 - `LUNCH_MONEY_API_BASE_URL` defaults to `https://api.lunchmoney.dev`. The sample uses it for v2 API requests such as `GET /v2/me`.
 
-Override only the origin you need to change. For a test environment with its own OAuth server and API, use the issuer where you registered the test client and the API origin that accepts its access tokens. If you previously used only the API override for both services, set both variables explicitly. For example, when both test services run on the same loopback origin:
+Leave both URL settings unset for production. You’ll only need to override them when testing in a Lunch Money preview environment, such as alpha or beta. A Lunch Money team member will usually provide the API origin and OAuth issuer for that environment. Register your test client with that issuer.
+
+Set `LUNCH_MONEY_API_BASE_URL` if the preview uses a different API origin, and set `LUNCH_MONEY_OAUTH_BASE_URL` if it uses a different OAuth issuer. If the team gives you one preview URL for both services, set both variables to that URL.
+
+For beta, use these settings.
 
 ```sh
-export LUNCH_MONEY_OAUTH_BASE_URL='http://localhost:3002'
-export LUNCH_MONEY_API_BASE_URL='http://localhost:3002'
+export LUNCH_MONEY_OAUTH_BASE_URL='https://api-beta.lunchmoney.app'
+export LUNCH_MONEY_API_BASE_URL='https://api-beta.lunchmoney.dev'
 ```
 
 Use origins without a path, query, fragment, or trailing slash. Remote origins require HTTPS.

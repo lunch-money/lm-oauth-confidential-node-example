@@ -6,11 +6,9 @@ The sample intentionally returns short errors and does not print upstream bodies
 
 Confirm `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, and `OAUTH_REDIRECT_URI` are present in the process environment or a repository-root `.env` file. See [Load settings from a `.env` file](README.md#load-settings-from-a-env-file) for the file-based option. The local sample generates a cookie-signing secret when `SESSION_SECRET` is omitted; if you set it explicitly, it must contain at least 32 characters. Inspect or change your secret configuration yourself; do not paste it into an issue or log.
 
-## Discovery or network failure
+## Preview connection fails
 
-Check `LUNCH_MONEY_OAUTH_BASE_URL` if discovery fails. It defaults to `https://api.lunchmoney.app` and must point to the issuer for your registered client. Node must be able to reach `/.well-known/oauth-authorization-server` at that origin. If discovery reports a different issuer, check that the configured origin exactly matches the issuer advertised by the metadata.
-
-If OAuth succeeds but `GET /v2/me` fails to connect, check `LUNCH_MONEY_API_BASE_URL`, which defaults to `https://api.lunchmoney.dev`. Set each origin independently for testing. Both must use HTTPS unless they point to loopback HTTP, and neither can include a path, query, or fragment.
+If you’re testing in alpha or beta, use the URLs supplied by your Lunch Money contact. Check `LUNCH_MONEY_OAUTH_BASE_URL` if OAuth discovery fails, or `LUNCH_MONEY_API_BASE_URL` if OAuth succeeds but `GET /v2/me` can’t connect.
 
 ## Redirect URI mismatch
 

@@ -48,7 +48,7 @@ Use Node.js 20 or newer and npm 11.6.2. Then continue with [Register a confident
 
 The walkthrough configures the process with `export` commands. As an equivalent local option, copy [`env.example`](env.example) to `.env` in the repository root and replace the client ID, client secret, and redirect URI placeholders. Then run `npm run dev`.
 
-The optional `LUNCH_MONEY_OAUTH_BASE_URL` defaults to `https://api.lunchmoney.app` for OAuth discovery. `LUNCH_MONEY_API_BASE_URL` defaults to `https://api.lunchmoney.dev` for v2 API calls. Leave both unset for production. For testing, set each origin you need to override. If you used one API override for both services, set both variables explicitly, even when the origins match. See [Configure the local process](docs/WALKTHROUGH.md#3-configure-the-local-process) for an example.
+The optional `LUNCH_MONEY_OAUTH_BASE_URL` defaults to `https://api.lunchmoney.app` for OAuth discovery. `LUNCH_MONEY_API_BASE_URL` defaults to `https://api.lunchmoney.dev` for v2 API calls. Leave both unset for production. If you’re testing in a Lunch Money preview environment, such as alpha or beta, a Lunch Money team member will usually provide the API origin and OAuth issuer. Override each setting that differs from production. If the team gives you one preview URL for both services, set both variables to that URL. See [Configure the local process](docs/WALKTHROUGH.md#3-configure-the-local-process) for an example.
 
 On startup, the sample uses [dotenv](https://github.com/motdotla/dotenv) to load that `.env` file when it exists. Variables already set in the shell are left unchanged, so the walkthrough's exports still take effect if both are present.
 
@@ -94,7 +94,7 @@ There is no native/Expo flow, backend-assisted mobile handoff, generic API explo
 
 Run `npm run check` for formatting, lint, typechecking, tests, and a production TypeScript build. Also see [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), and [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md).
 
-Public materials: [Lunch Money developer getting started](https://lunchmoney.dev/getting-started) and the [v2 API overview](https://lunchmoney.dev/v2/overview). Register the OAuth client in the environment whose authorization server you plan to use. Choose a v2 API origin that accepts its access tokens.
+See the [Lunch Money developer getting started guide](https://lunchmoney.dev/getting-started) and the [v2 API overview](https://lunchmoney.dev/v2/overview).
 
 ## Get help
 

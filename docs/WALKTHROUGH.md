@@ -63,16 +63,31 @@ You do not need `offline_access` to authorize the client, call `/v2/me`, revoke 
 
 ## 3. Configure the local process
 
-In the same terminal, set the client ID and secret from the Developer Portal, the redirect URI you registered, and the API origin:
+In the same terminal, set the client ID and secret from the Developer Portal and the redirect URI you registered.
 
 ```sh
 export OAUTH_CLIENT_ID='YOUR_CLIENT_ID'
 export OAUTH_CLIENT_SECRET='YOUR_CLIENT_SECRET'
 export OAUTH_REDIRECT_URI='http://localhost:4002/oauth/callback'
-export LUNCH_MONEY_API_BASE_URL='{{LUNCH_MONEY_API_BASE_URL}}'
 ```
 
-Use the API origin for the environment where you registered your OAuth client, without a trailing slash.
+The sample uses these production defaults.
+
+- `LUNCH_MONEY_OAUTH_BASE_URL` defaults to `https://api.lunchmoney.app`. The sample discovers the authorization, token, and revocation endpoints there.
+- `LUNCH_MONEY_API_BASE_URL` defaults to `https://api.lunchmoney.dev`. The sample uses it for v2 API requests such as `GET /v2/me`.
+
+Leave both URL settings unset for production. You’ll only need to override them when testing in a Lunch Money preview environment, such as alpha or beta. A Lunch Money team member will usually provide the API origin and OAuth issuer for that environment. Register your test client with that issuer.
+
+Set `LUNCH_MONEY_API_BASE_URL` if the preview uses a different API origin, and set `LUNCH_MONEY_OAUTH_BASE_URL` if it uses a different OAuth issuer. If the team gives you one preview URL for both services, set both variables to that URL.
+
+For beta, use these settings.
+
+```sh
+export LUNCH_MONEY_OAUTH_BASE_URL='https://api-beta.lunchmoney.app'
+export LUNCH_MONEY_API_BASE_URL='https://api-beta.lunchmoney.dev'
+```
+
+Use origins without a path, query, fragment, or trailing slash. Remote origins require HTTPS.
 
 You can also set these optional variables.
 
@@ -106,13 +121,13 @@ The sample uses the official [`@lunch-money/lunch-money-js-v2`](https://github.c
 
 The processing panel links each teaching step to its implementation. It deliberately does not reveal credential values. To see the normalized credential response while developing locally, set a debugger breakpoint immediately after `exchangeCallback()` returns in `completeAuthorization`, then inspect `tokenSet`. Do not print tokens in browser output or logs.
 
-If you want to verify the access token outside the sample, copy it from the local debugger and read it silently into a temporary shell variable. This keeps the credential itself out of shell history:
+If you want to verify the access token outside the sample, copy it from the local debugger and read it silently into a temporary shell variable. This keeps the credential itself out of shell history. If you configured a custom API origin only in `.env`, set `LUNCH_MONEY_API_BASE_URL` to that same origin in this terminal before running the command.
 
 ```sh
 read -s LM_ACCESS_TOKEN
 curl --fail-with-body \
   --header "Authorization: Bearer ${LM_ACCESS_TOKEN}" \
-  "${LUNCH_MONEY_API_BASE_URL}/v2/me"
+  "${LUNCH_MONEY_API_BASE_URL:-https://api.lunchmoney.dev}/v2/me"
 unset LM_ACCESS_TOKEN
 ```
 

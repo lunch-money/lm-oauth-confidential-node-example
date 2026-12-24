@@ -40,33 +40,56 @@ function decodeBasicCredentials(value: string | null): [string, string] {
 
 describe('openid-client adapter', () => {
   it.each([
-    ['production', 'https://api.lunchmoney.dev'],
-    ['alpha', 'https://api-alpha.lunchmoney.dev'],
-    ['slash-terminated alpha', 'https://api-alpha.lunchmoney.dev/'],
+    {
+      name: 'production defaults',
+      overrides: {},
+      apiOrigin: 'https://api.lunchmoney.dev',
+      issuer: 'https://api.lunchmoney.app',
+    },
+    {
+      name: 'an API-only override',
+      overrides: { LUNCH_MONEY_API_BASE_URL: 'https://api.example/' },
+      apiOrigin: 'https://api.example',
+      issuer: 'https://api.lunchmoney.app',
+    },
+    {
+      name: 'an OAuth-only override',
+      overrides: { LUNCH_MONEY_OAUTH_BASE_URL: 'https://issuer.example/' },
+      apiOrigin: 'https://api.lunchmoney.dev',
+      issuer: 'https://issuer.example',
+    },
+    {
+      name: 'two non-production overrides',
+      overrides: {
+        LUNCH_MONEY_API_BASE_URL: 'https://api-alpha.lunchmoney.dev/',
+        LUNCH_MONEY_OAUTH_BASE_URL: 'https://issuer-alpha.example/',
+      },
+      apiOrigin: 'https://api-alpha.lunchmoney.dev',
+      issuer: 'https://issuer-alpha.example',
+    },
   ])(
-    'uses exactly one slash between the normalized %s origin and every path',
-    async (_name, configuredOrigin) => {
-      const origin = configuredOrigin.replace(/\/+$/, '')
+    'uses the expected API and OAuth origins for $name',
+    async ({ overrides, apiOrigin, issuer }) => {
       const requests: string[] = []
       const fetcher = vi.fn<CustomFetch>().mockImplementation(async (input) => {
         requests.push(input)
-        if (input === `${origin}/.well-known/oauth-authorization-server`) {
+        if (input === `${issuer}/.well-known/oauth-authorization-server`) {
           return Response.json({
             ...metadata,
-            issuer: origin,
-            authorization_endpoint: `${origin}/oauth/authorize`,
-            token_endpoint: `${origin}/oauth/token`,
-            revocation_endpoint: `${origin}/oauth/revoke`,
+            issuer,
+            authorization_endpoint: `${issuer}/oauth/authorize`,
+            token_endpoint: `${issuer}/oauth/token`,
+            revocation_endpoint: `${issuer}/oauth/revoke`,
           })
         }
-        if (input === `${origin}/oauth/token`) {
+        if (input === `${issuer}/oauth/token`) {
           return Response.json({
             access_token: 'private-access-token',
             token_type: 'Bearer',
             scope: 'me:read',
           })
         }
-        if (input === `${origin}/oauth/revoke`)
+        if (input === `${issuer}/oauth/revoke`)
           return new Response(null, { status: 200 })
         throw new Error(`Unexpected test request: ${input}`)
       })
@@ -74,7 +97,7 @@ describe('openid-client adapter', () => {
         OAUTH_CLIENT_ID: 'sample-client',
         OAUTH_CLIENT_SECRET: 'server-secret',
         OAUTH_REDIRECT_URI: redirectUri,
-        LUNCH_MONEY_API_BASE_URL: configuredOrigin,
+        ...overrides,
       })
       const protocol = await createOpenIdClient(loaded.oauth, fetcher)
       const authorization = await protocol.createAuthorizationUrl(redirectUri)
@@ -90,12 +113,15 @@ describe('openid-client adapter', () => {
       )
       await protocol.revoke('private-access-token', 'access_token')
 
-      expect(loaded.oauth.issuer.origin).toBe(origin)
-      expect(loaded.oauth.meEndpoint.href).toBe(`${origin}/v2/me`)
+      expect(loaded.oauth.issuer.origin).toBe(issuer)
+      expect(authorization.url.origin).toBe(issuer)
+      expect(loaded.oauth.meEndpoint.href).toBe(
+        new URL('/v2/me', apiOrigin).href,
+      )
       expect(requests).toEqual([
-        `${origin}/.well-known/oauth-authorization-server`,
-        `${origin}/oauth/token`,
-        `${origin}/oauth/revoke`,
+        `${issuer}/.well-known/oauth-authorization-server`,
+        `${issuer}/oauth/token`,
+        `${issuer}/oauth/revoke`,
       ])
     },
   )

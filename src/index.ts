@@ -1,5 +1,6 @@
 // Load a repository-root `.env` file when present. Existing process environment wins.
 import 'dotenv/config'
+import { ClientError } from 'openid-client'
 import { createOpenIdClient } from './oauth/index.js'
 import {
   loadConfiguration,
@@ -23,12 +24,15 @@ async function start(): Promise<void> {
   let protocol
   try {
     protocol = await createOpenIdClient(configuration.oauth)
-  } catch {
-    // When OAuth discovery fails, report a fixed troubleshooting message rather
-    // than the response, which may contain authorization-server details that do
-    // not belong in shared logs.
+  } catch (error) {
+    // Use fixed messages so upstream metadata and configured values stay out of logs.
+    const issuerMismatch =
+      error instanceof ClientError &&
+      error.code === 'OAUTH_JSON_ATTRIBUTE_COMPARISON_FAILED'
     console.error(
-      'Startup failed: OAuth discovery failed. Check LUNCH_MONEY_API_BASE_URL and confirm that its origin exposes /.well-known/oauth-authorization-server.',
+      issuerMismatch
+        ? 'Startup failed: OAuth discovery returned a different issuer. Check LUNCH_MONEY_OAUTH_BASE_URL against the issuer advertised by discovery.'
+        : 'Startup failed: OAuth discovery failed. Check LUNCH_MONEY_OAUTH_BASE_URL and confirm that Node can reach /.well-known/oauth-authorization-server on the OAuth issuer.',
     )
     process.exitCode = 1
     return

@@ -46,8 +46,12 @@ describe('public repository content', () => {
       'http://localhost:4002/oauth/callback',
     )
     expect(contents).toMatch(
-      /^# LUNCH_MONEY_API_BASE_URL=YOUR_SUPPORT_SUPPLIED_API_ORIGIN$/m,
+      /^# LUNCH_MONEY_API_BASE_URL=https:\/\/api\.lunchmoney\.dev$/m,
     )
+    expect(contents).toMatch(
+      /^# LUNCH_MONEY_OAUTH_BASE_URL=https:\/\/api\.lunchmoney\.app$/m,
+    )
+    expect(contents).not.toMatch(/^LUNCH_MONEY_(API|OAUTH)_BASE_URL=/m)
     expect(contents).toMatch(/^# PORT=/m)
     expect(contents).toMatch(/^# SESSION_SECRET=/m)
   })

@@ -80,14 +80,7 @@ Leave both URL settings unset for production. You’ll only need to override the
 
 Set `LUNCH_MONEY_API_BASE_URL` if the preview uses a different API origin, and set `LUNCH_MONEY_OAUTH_BASE_URL` if it uses a different OAuth issuer. If the team gives you one preview URL for both services, set both variables to that URL.
 
-For beta, use these settings.
-
-```sh
-export LUNCH_MONEY_OAUTH_BASE_URL='https://api-beta.lunchmoney.app'
-export LUNCH_MONEY_API_BASE_URL='https://api-beta.lunchmoney.dev'
-```
-
-Use origins without a path, query, fragment, or trailing slash. Remote origins require HTTPS.
+When setting either URL variable, use an origin without a path, query, fragment, or trailing slash. Remote origins require HTTPS.
 
 You can also set these optional variables.
 
